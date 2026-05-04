@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRONOCANA - Site Oficial</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        header {
+            background-color: #0f4807;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(1.5em, 5vw, 2.5em);
+        }
+
+        nav {
+            background-color: #1f1d1d;
+            padding: 10px;
+            text-align: center;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 5px;
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            font-size: clamp(0.8em, 2vw, 1em);
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            transform: scale(1.05);
+        }
+
+        nav a.active {
+            font-weight: bold;
+            color: white;
+        }
+
+        main {
+            padding: 20px;
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            main {
+                padding: 40px;
+            }
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .slider {
+            position: relative;
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .slide {
+            display: none;
+            position: relative;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .slide img {
+            width: 100%;
+            height: auto;
+            max-height: 500px;
+            object-fit: cover;
+        }
+
+        .prev, .next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(7, 109, 24, 0.9);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 18px;
+            z-index: 10;
+        }
+
+        .prev { left: 0; }
+        .next { right: 0; }
+
+        .prev:hover, .next:hover {
+            background: rgba(7, 109, 24, 1);
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .slide-caption h3 {
+            margin: 0 0 10px 0;
+            font-size: clamp(1em, 3vw, 1.5em);
+            color: #0f4807;
+        }
+
+        .slide-caption p {
+            margin: 0;
+            font-size: clamp(0.9em, 2vw, 1em);
+            line-height: 1.4;
+        }
+
+        .intro-text {
+            max-width: 800px;
+            margin: 20px auto;
+            font-size: clamp(0.9em, 2vw, 1.1em);
+            line-height: 1.6;
+        }
+
+        .galeria {
+            margin: 30px 0;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        @media (min-width: 768px) {
+            .galeria {
+                padding: 20px;
+            }
+        }
+
+        .fotos-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .foto-item {
+            max-width: 100%;
+            width: clamp(150px, 90vw, 200px);
+            height: auto;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 2px solid currentColor;
+        }
+
+        .descricao {
+            margin: 30px 0;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: left;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .descricao {
+                padding: 20px;
+                max-width: 800px;
+            }
+        }
+
+        .conteudo-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: 100%;
+            border-left: 5px solid;
+        }
+
+        @media (min-width: 768px) {
+            .conteudo-item {
+                gap: 40px;
+                padding: 20px;
+                max-width: 1000px;
+            }
+        }
+
+        .conteudo-item img {
+            max-width: 100%;
+            width: clamp(200px, 100%, 300px);
+            height: auto;
+            aspect-ratio: 6/5;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 3px solid;
+            flex-shrink: 0;
+        }
+
+        .conteudo-item .descricao-text {
+            flex: 1;
+            text-align: left;
+            min-width: 0;
+        }
+
+        .conteudo-item h3 {
+            font-size: clamp(1.2em, 3vw, 1.5em);
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .conteudo-item p {
+            line-height: 1.6;
+            color: #333;
+            font-size: clamp(0.9em, 2vw, 1em);
+            margin: 10px 0;
+        }
+
+        @media (max-width: 767px) {
+            .conteudo-item {
+                flex-direction: column;
+            }
+
+            .conteudo-item img {
+                width: 100%;
+                max-width: none;
+            }
+        }
+
+        .titulo-secao {
+            border-bottom: 3px solid;
+            padding-bottom: 10px;
+            font-size: clamp(1.5em, 4vw, 2em);
+        }
+
+        /* Cores por seção */
+        #inicio .conteudo-item,
+        #inicio .titulo-secao {
+            color: #0f4807;
+            border-color: #0f4807;
+        }
+
+        #inicio .conteudo-item {
+            border-left-color: #0f4807;
+        }
+
+        #inicio .foto-item {
+            border-color: #0f4807;
+        }
+
+        #tratos .conteudo-item,
+        #tratos .titulo-secao {
+            color: #0f4807;
+            border-color: #0f4807;
+        }
+
+        #tratos .conteudo-item {
+            border-left-color: #0f4807;
+        }
+
+        #tratos .foto-item {
+            border-color: #0f4807;
+        }
+
+        #preparo .conteudo-item,
+        #preparo .titulo-secao {
+            color: #9D4EDD;
+            border-color: #9D4EDD;
+        }
+
+        #preparo .conteudo-item {
+            border-left-color: #9D4EDD;
+        }
+
+        #preparo .foto-item {
+            border-color: #9D4EDD;
+        }
+
+        #plantio .conteudo-item,
+        #plantio .titulo-secao {
+            color: #FF8C00;
+            border-color: #FF8C00;
+        }
+
+        #plantio .conteudo-item {
+            border-left-color: #FF8C00;
+        }
+
+        #plantio .foto-item {
+            border-color: #FF8C00;
+        }
+
+        #colheita .conteudo-item,
+        #colheita .titulo-secao {
+            color: #DC143C;
+            border-color: #DC143C;
+        }
+
+        #colheita .conteudo-item {
+            border-left-color: #DC143C;
+        }
+
+        #colheita .foto-item {
+            border-color: #DC143C;
+        }
+
+        #irrigacao .conteudo-item,
+        #irrigacao .titulo-secao {
+            color: #87CEEB;
+            border-color: #87CEEB;
+        }
+
+        #irrigacao .conteudo-item {
+            border-left-color: #87CEEB;
+        }
+
+        #irrigacao .foto-item {
+            border-color: #87CEEB;
+        }
+
+        footer {
+            background-color: #086a27;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>GRONOCANA</h1>
+</header>
+
+<nav>
+    <a onclick="mostrarSecao('inicio')" class="nav-btn active">Início</a>
+    <a onclick="mostrarSecao('tratos')" class="nav-btn">Tratos culturais</a>
+    <a onclick="mostrarSecao('preparo')" class="nav-btn">Preparo de solo</a>
+    <a onclick="mostrarSecao('plantio')" class="nav-btn">Plantio de solo</a>
+    <a onclick="mostrarSecao('colheita')" class="nav-btn">Colheita de solo</a>
+    <a onclick="mostrarSecao('irrigacao')" class="nav-btn">Irrigação de solo</a>
+</nav>
+
+<main>
+
+    <!-- ============ INÍCIO ============ -->
+    <section id="inicio" class="section active">
+        <div class="slider">
+            <div class="slide active">
+                <img src="./imagens equipamentos 01/Uniport - Copia.jpg" alt="Sistema Uniport para Transbordo">
+                <div class="slide-caption">
+                    <h3>Sistema Uniport</h3>
+                    <p>Sistema automatizado de transbordo de cana-de-açúcar, otimizando o transporte entre colhedora e caminhão.</p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <img src="./imagens equipamentos 01/caminhao calcario 01.jpg" alt="Caminhão de Calcário">
+                <div class="slide-caption">
+                    <h3>Caminhão de Calcário</h3>
+                    <p>Veículo especializado no transporte e distribuição de calcário para correção do solo na cultura da cana.</p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <img src="./imagens equipamentos 01/Cultivador 01 - Copia.jpg" alt="Cultivador Agrícola">
+                <div class="slide-caption">
+                    <h3>Cultivador</h3>
+                    <p>Equipamento para preparo superficial do solo, ideal para controle de plantas daninhas e aeração.</p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <img src="./imagens equipamentos 01/patrol 01.webp" alt="Patrol Agrícola">
+                <div class="slide-caption">
+                    <h3>Patrol</h3>
+                    <p>Veículo utilitário agrícola versátil, usado para transporte de pessoal e pequenos equipamentos em áreas rurais.</p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <img src="./imagens equipamentos 01/plantadora 01.webp" alt="Plantadora Mecânica">
+                <div class="slide-caption">
+                    <h3>Plantadora</h3>
+                    <p>Máquina especializada no plantio mecanizado de cana-de-açúcar, garantindo precisão e eficiência.</p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <img src="./imagens equipamentos 01/colhedora 01.jpg" alt="Colhedora de Cana">
+                <div class="slide-caption">
+                    <h3>Colhedora</h3>
+                    <p>Equipamento de alta tecnologia para colheita mecanizada de cana-de-açúcar, aumentando produtividade e reduzindo custos.</p>
+                </div>
+            </div>
+
+            <button class="prev" onclick="mudarSlide(-1)">❮</button>
+            <button class="next" onclick="mudarSlide(1)">❯</button>
+        </div>
+
+        <p class="intro-text">Tudo sobre o mundo agro mecanizado na produtividade da cana de açúcar</p>
+    </section>
+
+    <!-- ============ TRATOS CULTURAIS ============ -->
+    <section id="tratos" class="section">
+        <h2 class="titulo-secao">Tratos Culturais</h2>
+        
+        <div class="galeria">
+            <h3>Galeria de Imagens - Tratos Culturais</h3>
+            <div class="fotos-container">
+                <img src="./imagens equipamentos 01/Cultivador 01 - Copia.jpg" alt="Cultivador em Operação" class="foto-item">
+                <img src="./imagens grades/Gde niveladora.jpg" alt="Grade Niveladora" class="foto-item">
+                <img src="./imagens equipamentos 01/patrol 01.webp" alt="Patrol Agrícola" class="foto-item">
+            </div>
+        </div>
+        
+        <div class="descricao">
+            <h3>Tratos Culturais</h3>
+            <p>Os tratos culturais compreendem todas as operações realizadas na lavoura após o plantio até a colheita. Incluem controle de plantas daninhas, adubação, irrigação e manejo fitossanitário.</p>
+            <p>Essas práticas são fundamentais para garantir o desenvolvimento adequado da cultura da cana-de-açúcar, maximizando a produtividade e qualidade da matéria-prima.</p>
+        </div>
+    </section>
+
+    <!-- ============ PREPARO DE SOLO ============ -->
+    <section id="preparo" class="section">
+        <h2 class="titulo-secao">Preparo de Solo</h2>
+        
+        <div class="conteudo-item">
+            <img src="./imagens grades/Gde niveladora.jpg" alt="Grade Niveladora">
+            <div class="descricao-text">
+                <h3>Grade Niveladora</h3>
+                <p>A grade niveladora é utilizada após o arado para desagregar e nivelar o solo. Ela reduz o tamanho dos torrões, distribui uniformemente os resíduos e cria uma camada firme para a germinação.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/Gde intermediaria.jpg" alt="Grade Intermediária">
+            <div class="descricao-text">
+                <h3>Grade Intermediária</h3>
+                <p>A grade intermediária oferece uma ação entre a niveladora e a pesada, sendo versátil para diversos tipos de solo.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/Gde pesada.jpg" alt="Grade Pesada">
+            <div class="descricao-text">
+                <h3>Grade Pesada</h3>
+                <p>A grade pesada é o equipamento mais agressivo no preparo do solo, responsável por trabalhar profundamente quando o solo está bastante compactado.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/Subsolador.jpg" alt="Subsolador">
+            <div class="descricao-text">
+                <h3>Subsolador</h3>
+                <p>O subsolador é especializado em quebrar compactação profunda do solo, trabalhando em camadas abaixo do alcance do arado convencional.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/camo arado.avif" alt="Arado">
+            <div class="descricao-text">
+                <h3>Arado</h3>
+                <p>O arado é um equipamento fundamental no preparo do solo, responsável pelo revolvimento profundo da terra.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/tratores 8r.jpg" alt="Tratores 8R">
+            <div class="descricao-text">
+                <h3>Tratores 8R - Potência para Preparo</h3>
+                <p>Os tratores 8 rodas (8R) são máquinas de alta potência, com mais de 200 cv, ideais para operações de preparo de solo em larga escala.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/patrol 4k.webp" alt="Motoniveladora">
+            <div class="descricao-text">
+                <h3>Motoniveladora (Patrol)</h3>
+                <p>A motoniveladora é uma máquina essencial para o acabamento do preparo de solo, realizando nivelamento fino da superfície.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/interior patrol.jpg" alt="Interior da Motoniveladora">
+            <div class="descricao-text">
+                <h3>Interior da Motoniveladora (Patrol)</h3>
+                <p>O interior da cabine da motoniveladora é equipado com sistema de ar-condicionado e controles hidráulicos precisos para a lâmina.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens grades/pa carregadeira.avif" alt="Pá Carregadeira">
+            <div class="descricao-text">
+                <h3>Pá Carregadeira</h3>
+                <p>A pá carregadeira é uma máquina versátil e poderosa utilizada para movimento de terra e preparação do terreno.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ PLANTIO DE SOLO ============ -->
+    <section id="plantio" class="section">
+        <h2 class="titulo-secao">Plantio de Solo</h2>
+        
+        <div class="conteudo-item">
+            <img src="./imagens plantadoras 01/plantadora.jpg" alt="Plantadora">
+            <div class="descricao-text">
+                <h3>Plantadora</h3>
+                <p>A plantadora é a máquina essencial para o plantio mecanizado de cana-de-açúcar, garantindo precisão na distribuição das mudas.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens plantadoras 01/plantadora 02.jpg" alt="Plantadora Modelo 02">
+            <div class="descricao-text">
+                <h3>Plantadora Modelo 02</h3>
+                <p>Versão otimizada da plantadora, com sistemas automatizados para melhor eficiência de plantio.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens plantadoras 01/plantio-cana-222-201296.webp" alt="Plantio em Andamento">
+            <div class="descricao-text">
+                <h3>Plantio em Andamento</h3>
+                <p>Demonstração do processo de plantio mecânico em grande escala, mostrando a eficiência do sistema.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens plantadoras 01/trator com plantio 01.jpg" alt="Trator Acoplado com Plantadora">
+            <div class="descricao-text">
+                <h3>Trator Acoplado com Plantadora</h3>
+                <p>Sistema completo de plantio integrado, com trator de potência adequada acoplado à plantadora.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens plantadoras 01/trator plantadora.jpeg" alt="Sistema Trator Plantadora">
+            <div class="descricao-text">
+                <h3>Sistema Trator Plantadora</h3>
+                <p>Conjunto harmonizado para maximizar a eficiência do plantio, com trator e plantadora trabalhando em sintonia.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ COLHEITA DE SOLO ============ -->
+    <section id="colheita" class="section">
+        <h2 class="titulo-secao">Colheita de Solo</h2>
+        
+        <div class="conteudo-item">
+            <img src="./imagens equipamentos 01/colhedora 01.jpg" alt="Colhedora">
+            <div class="descricao-text">
+                <h3>Máquina Colhedora</h3>
+                <p>A colhedora é um equipamento fundamental no processo de colheita da cana-de-açúcar, realizando colheita mecanizada de forma eficiente.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens colhedora/interior colhedora.jpg" alt="Interior da Colhedora">
+            <div class="descricao-text">
+                <h3>Interior da Colhedora</h3>
+                <p>O interior da cabine oferece ergonomia, conforto, ar-condicionado e automação para o operador.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens colhedora/04.jpg" alt="Componentes da Colhedora">
+            <div class="descricao-text">
+                <h3>Principais Componentes da Colhedora</h3>
+                <p>Divisores de linha, cortador de pontas, corte de base, rolos alimentadores e picador integrados.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens colhedora/02.jpg" alt="Sistemas da Colhedora">
+            <div class="descricao-text">
+                <h3>Sistemas e Funcionamento</h3>
+                <p>Extrator primário, elevador, extrator secundário, sistema de rodante e sistema hidráulico.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens colhedora/03.jpg" alt="Transporte de Cana">
+            <div class="descricao-text">
+                <h3>Transporte de Cana</h3>
+                <p>O transporte de cana-de-açúcar é uma operação logística focada na rapidez entre colheita e usina.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens colhedora/trator 01.jpg" alt="Trator de Transbordo">
+            <div class="descricao-text">
+                <h3>Tratores de Transbordo</h3>
+                <p>Tratores potentes acima de 150 cv utilizados para receber a colheita e transportá-la até o transporte rodoviário.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens colhedora/caminhao 01.jpg" alt="Caminhão Transbordo">
+            <div class="descricao-text">
+                <h3>Caminhão Transbordo</h3>
+                <p>Elo eficiente na colheita mecanizada, recebendo cana diretamente da colhedora.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens colhedora/rodomuda 01.jpg" alt="Caminhão Rodomuda">
+            <div class="descricao-text">
+                <h3>Caminhão Rodomuda</h3>
+                <p>Combinação de veículos de carga de alta capacidade, composta por cavalo mecânico e semirreboques.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ IRRIGAÇÃO DE SOLO ============ -->
+    <section id="irrigacao" class="section">
+        <h2 class="titulo-secao">Irrigação de Solo</h2>
+        
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/aspersor.jpg" alt="Aspersor">
+            <div class="descricao-text">
+                <h3>Aspersor</h3>
+                <p>O aspersor é um dispositivo fundamental que distribui água em pequenas gotículas, simulando o efeito de chuva natural.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/carretel 01.webp" alt="Carretel de Irrigação">
+            <div class="descricao-text">
+                <h3>Carretel de Irrigação</h3>
+                <p>Equipamento móvel que enrola e desenrola tubulações de água de forma automática, transportando o sistema de irrigação.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/enconder 01.webp" alt="Encoder">
+            <div class="descricao-text">
+                <h3>Sensor Encoder</h3>
+                <p>Dispositivo de posicionamento que rastreia a localização do carretel, fornecendo informações precisas sobre a área irrigada.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/irrigando aspersor.jpg" alt="Sistema de Irrigação em Funcionamento">
+            <div class="descricao-text">
+                <h3>Sistema de Irrigação em Funcionamento</h3>
+                <p>Aspersores distribuindo água uniformemente sobre a lavoura, criando cortina de água para crescimento ótimo.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/motobomba.jpg" alt="Motobomba">
+            <div class="descricao-text">
+                <h3>Motobomba</h3>
+                <p>O coração do sistema de irrigação que bombeia água de poços, rios ou açudes até o sistema de distribuição.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/tela agview trator.png" alt="Tela AGVIEW em Trator">
+            <div class="descricao-text">
+                <h3>Tela de Controle AGVIEW em Trator</h3>
+                <p>Sistema de monitoramento instalado no trator que gerencia o sistema de irrigação em tempo real.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/tela bordo.webp" alt="Tela de Bordo">
+            <div class="descricao-text">
+                <h3>Tela de Controle de Bordo</h3>
+                <p>Painel de controle do carretel que permite ativar/desativar o sistema e monitorar funcionamento em tempo real.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/tratores ferti.webp" alt="Tratores de Fertilização">
+            <div class="descricao-text">
+                <h3>Tratores de Fertilização</h3>
+                <p>Tratores que trabalham com sistemas de irrigação, realizando fertirrigação - aplicação de nutrientes via água.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-item">
+            <img src="./imagens carreteis/tubos ferti.jpg" alt="Tubos de Fertilização">
+            <div class="descricao-text">
+                <h3>Tubos e Sistema de Distribuição</h3>
+                <p>Componentes essenciais que transportam água e nutrientes, garantindo distribuição uniforme.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 - Gronocana</p>
+</footer>
+
+<script>
+    let slideAtual = 0;
+
+    function mostrarSecao(id) {
+        // Esconde todas as seções
+        const secoes = document.querySelectorAll('.section');
+        secoes.forEach(secao => secao.classList.remove('active'));
+
+        // Mostra a seção selecionada
+        document.getElementById(id).classList.add('active');
+
+        // Atualiza botões de navegação
+        const botoes = document.querySelectorAll('.nav-btn');
+        botoes.forEach(botao => botao.classList.remove('active'));
+
+        event.target.classList.add('active');
+
+        // Reset slider ao mudar seção
+        if (id === 'inicio') {
+            slideAtual = 0;
+            mostrarSlide(0);
+        }
+    }
+
+    function mudarSlide(n) {
+        const slides = document.querySelectorAll('.slide');
+        slideAtual += n;
+
+        if (slideAtual >= slides.length) {
+            slideAtual = 0;
+        }
+        if (slideAtual < 0) {
+            slideAtual = slides.length - 1;
+        }
+
+        mostrarSlide(slideAtual);
+    }
+
+    function mostrarSlide(n) {
+        const slides = document.querySelectorAll('.slide');
+        slides.forEach(slide => slide.classList.remove('active'));
+        slides[n].classList.add('active');
+    }
+
+    // Inicializa o primeiro slide
+    document.addEventListener('DOMContentLoaded', () => {
+        mostrarSlide(0);
+    });
+</script>
+
+</body>
+</html>
